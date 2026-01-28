@@ -36,10 +36,7 @@ export const verifyLogin = async (formData) => {
 
 export const sendOTP = async (data) => {
   try {
-    const response = await projectServices.post(`/email/send-otp`, data);
-        const expirationTime = new Date().getTime() + 600000;
-    localStorage.setItem("tokenExpiration", expirationTime.toString());
-    return response;
+    return await projectServices.post(`/email/send-otp`, data);
   } catch (error) {
     throw error;
   }
@@ -47,10 +44,7 @@ export const sendOTP = async (data) => {
 
 export const verifyOTP = async (data) => {
   try {
-    const response = await projectServices.post(`/email/verify-otp`, data);
-        const expirationTime = new Date().getTime() + 600000;
-    localStorage.setItem("tokenExpiration", expirationTime.toString());
-    return response;
+    return await projectServices.post(`/email/verify-otp`, data);
   } catch (error) {
     throw error;
   }
@@ -183,9 +177,9 @@ export const getTasks = async () => {
   }
 };
 
-export const getMyTasks = async (stid) => {
+export const getMyTasks = async (name) => {
   try {
-    return await API.get(`/task/my-tasks/${stid}`);
+    return await API.get(`/task/my-tasks/${name}`);
   } catch (error) {
     return error.response;
   }

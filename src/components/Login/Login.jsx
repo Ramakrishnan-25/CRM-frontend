@@ -88,28 +88,35 @@ const LoginPage = () => {
     }
   };
 
+  
+
   const handleVerifyOTP = async (e) => {
   e.preventDefault();
   setLoading(true);
   setError("");
 
   try {
-    const response = await verifyOTP({ email, otp });
+    const response = await verifyOTP({
+  email,
+  otp: otp.toString()
+});
+
 
     if (response.status === 200) {
       const employeeData = response.data.employee || response.data.admin;
 
       // ❌ BLOCK INACTIVE EMPLOYEES
-      if (employeeData.status === "Inactive") {
+      if (employeeData.status?.toLowerCase().trim() !== "active") {
         setError("Your account is inactive. Contact admin.");
         return;
       }
 
       // ✅ Store info for active employees
-      const { _id, role,empId } = employeeData;
+      const { _id, role, empId, name } = employeeData;
       localStorage.setItem("empId", _id);
       localStorage.setItem("role", role);
-      localStorage.setItem("stid",empId)
+      localStorage.setItem("stid",empId);
+      localStorage.setItem("name", name);
 
       const expirationTime = new Date().getTime() + 10 * 60 * 1000;
       localStorage.setItem("tokenExpiration", expirationTime.toString());
@@ -267,14 +274,14 @@ const LoginPage = () => {
                 pattern="\d{6}"
                 title="Please enter a 6-digit OTP"
               />
-              <div className="mt-2 text-right">
+              <div className="mt-4 text-right">
                 <button
                   type="button"
                   onClick={handleResendOTP}
                   disabled={countdown > 0}
                   className={`text-xs ${
                     countdown > 0
-                      ? "text-gray-400"
+                      ? "text-black-700"
                       : "text-white hover:underline"
                   }`}
                 >

@@ -40,54 +40,49 @@ export default function Dashboard() {
       setLoading(true);
 
       // Today attendance (Superadmin)
-if (role === "Superadmin") {
+      if (role === "Superadmin") {
 
-  const projRes = await getTotalProjects();
-  if (projRes.status === 200) {
-    setTotalProjects(projRes.data.TotalProjects);
-  }
+        const projRes = await getTotalProjects();
+        if (projRes.status === 200) {
+          setTotalProjects(projRes.data.TotalProjects);
+        }
 
-  const todayRes = await getTodayPresentCount();
-  if (todayRes.status === 200) setAttendance(todayRes.data.presentToday);
+        const todayRes = await getTodayPresentCount();
+        if (todayRes.status === 200) setAttendance(todayRes.data.presentToday);
 
-  // Today leave for Superadmin
-  const todayLeaveRes = await getTodayLeaves();
-  if (todayLeaveRes.status === 200) setTodayLeave(todayLeaveRes.data.length);
-}
+        // Today leave for Superadmin
+        const todayLeaveRes = await getTodayLeaves();
+        if (todayLeaveRes.status === 200) setTodayLeave(todayLeaveRes.data.length);
+      }
 
-// Monthly attendance, leave & tasks for employee
-if (role === "employee") {
-  const stid = localStorage.getItem("stid"); // employee ID
+      if (role === "employee") {
+        const name = localStorage.getItem("name");
+        if(name){
+          // Employee task count
+          const taskRes = await getMyTasks(name);
+          if (taskRes?.status === 200) {setMyTaskCount(taskRes.data.totalTasks || 0);  
+          }
+        }
+      }
 
-  if (stid) {
-    // Monthly attendance
-    const monthRes = await getMyMonthlyAttendance(stid);
-    if (monthRes?.status === 200) {
-      setMonthlyAttendance(monthRes.data.totalAttendance || 0);
-    }
+      // Monthly attendance, leave for employee
+      if (role === "employee") {
+        const stid = localStorage.getItem("stid"); // employee ID
 
-    // Monthly leave
-    const leaveRes = await getMonthlyLeaveByEmpId(stid);
-    if (leaveRes?.status === 200) {
-      setMonthlyLeave(leaveRes.data.length || 0);
-    }
+        if (stid) {
+          // Monthly attendance
+          const monthRes = await getMyMonthlyAttendance(stid);
+          if (monthRes?.status === 200) {
+            setMonthlyAttendance(monthRes.data.totalAttendance || 0);
+          }
 
-    // Employee task count
-    const taskRes = await getMyTasks(stid);
-    if (taskRes?.status === 200) {setMyTaskCount(taskRes.data.totalTasks || 0);  
-    }
-
-    // ✅ Get assigned projects count for employee
-    // const projRes = await getProjectsByEmployee(stid);
-    // if (projRes?.status === 200 && projRes.data.success) {
-    //   setTotalProjects(projRes.data.count);
-    // } else {
-    //   setTotalProjects(0);
-    // }
-
-    
-  }
-}
+          // Monthly leave
+          const leaveRes = await getMonthlyLeaveByEmpId(stid);
+          if (leaveRes?.status === 200) {
+            setMonthlyLeave(leaveRes.data.length || 0);
+          }
+        }
+      }
 
       // Other API calls (Superadmin)
       const [
